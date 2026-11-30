@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dark Store Analytics Report</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;color:#1f2328;background:#fff}
+.page{max-width:960px;margin:0 auto;padding:32px 24px}
+.toc{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:20px 24px;margin-bottom:36px}
+.toc h2{font-size:15px;margin-bottom:10px;color:#3b82d4}
+.toc ol{padding-left:18px;columns:2;column-gap:32px}
+.toc li{font-size:13px;margin-bottom:3px}
+.toc a{color:#3b82d4;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+h1{font-size:26px;font-weight:800;color:#1f2328;margin-bottom:4px}
+.subtitle{font-size:13px;color:#57606a;margin-bottom:32px}
+h2{font-size:18px;font-weight:700;color:#1f2328;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid #3b82d4}
+h3{font-size:15px;font-weight:700;color:#1f2328;margin:22px 0 8px}
+h4{font-size:13px;font-weight:700;color:#57606a;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px}
+.kpi-label{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kpi-value{font-size:22px;font-weight:800;color:#1f2328}
+.kpi-sub{font-size:11px;color:#57606a;margin-top:2px}
+.kpi.red .kpi-value{color:#EF4444}
+.kpi.green .kpi-value{color:#10B981}
+.kpi.blue .kpi-value{color:#3b82d4}
+.kpi.amber .kpi-value{color:#F59E0B}
+.tbl-wrap{overflow-x:auto;margin:12px 0 20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f7f8fa;color:#57606a;font-weight:600;text-align:left;padding:7px 10px;border-bottom:2px solid #e5e7eb;white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfc}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.tag.red{background:#FEE2E2;color:#991B1B}
+.tag.green{background:#D1FAE5;color:#065F46}
+.tag.amber{background:#FEF3C7;color:#92400E}
+.tag.blue{background:#DBEAFE;color:#1E40AF}
+.tag.gray{background:#F3F4F6;color:#374151}
+pre{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:12px;line-height:1.5;margin:10px 0 18px}
+code{font-family:"Cascadia Code","Consolas","Fira Mono",monospace;font-size:12px}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media(max-width:600px){.insight-grid{grid-template-columns:1fr}.toc ol{columns:1}}
+.insight{border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px}
+.insight.red{border-left:4px solid #EF4444}
+.insight.green{border-left:4px solid #10B981}
+.insight.amber{border-left:4px solid #F59E0B}
+.insight.blue{border-left:4px solid #3b82d4}
+.insight.purple{border-left:4px solid #8B5CF6}
+.insight-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.insight-body{font-size:12px;color:#57606a}
+.rec{border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.rec-title{font-size:13px;font-weight:700;color:#1f2328;margin-bottom:6px}
+.rec-row{display:grid;grid-template-columns:80px 1fr;gap:6px;margin-bottom:4px;font-size:12px}
+.rec-label{font-weight:600;color:#57606a;text-transform:uppercase;font-size:11px;padding-top:1px}
+.section-meta{font-size:12px;color:#57606a;margin-bottom:14px}
+.qa{border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.qa-q{font-size:13px;font-weight:700;color:#1f2328;margin-bottom:6px}
+.qa-result{font-size:12px;color:#374151;background:#f7f8fa;border-radius:4px;padding:8px 10px;margin-bottom:4px}
+.qa-insight{font-size:12px;color:#3b82d4;font-style:italic}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;background:#DBEAFE;color:#1E40AF;margin-left:6px}
+.badge.sql{background:#D1FAE5;color:#065F46}
+.badge.py{background:#EDE9FE;color:#5B21B6}
+.bar-row{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:12px}
+.bar-label{width:150px;flex-shrink:0;color:#57606a}
+.bar-track{flex:1;background:#e5e7eb;border-radius:4px;height:10px}
+.bar-fill{height:10px;border-radius:4px}
+.bar-val{width:55px;text-align:right;color:#1f2328;font-weight:600}
+.dict{border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-bottom:16px}
+.dict-row{display:grid;grid-template-columns:170px 90px 1fr;border-bottom:1px solid #f0f1f3;font-size:12px}
+.dict-row:last-child{border-bottom:none}
+.dict-row>div{padding:7px 10px}
+.dict-head{background:#f7f8fa;font-weight:700;font-size:11px;color:#57606a;text-transform:uppercase}
+.dict-col{font-family:monospace;color:#3b82d4;font-weight:600}
+.dict-type{color:#57606a}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid #e5e7eb;text-align:center;font-size:12px;color:#57606a}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Dark Store Stockout &amp; 10-Minute Delivery Bottleneck</h1>
+<div class="subtitle">End-to-End Data Analytics Project &nbsp;|&nbsp; Aug&#8211;Nov 2026 &nbsp;|&nbsp; Hyderabad Dark Store Network &nbsp;|&nbsp; SQL + Python</div>
+
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#s1">Dataset Understanding</a></li>
+    <li><a href="#s2">Data Dictionary</a></li>
+    <li><a href="#s3">Data Cleaning</a></li>
+    <li><a href="#s4">SQL Analysis</a></li>
+    <li><a href="#s5">Python EDA</a></li>
+    <li><a href="#s6">Visualizations</a></li>
+    <li><a href="#s7">Business Questions</a></li>
+    <li><a href="#s8">Key Insights</a></li>
+    <li><a href="#s9">KPI Analysis</a></li>
+    <li><a href="#s10">Recommendations</a></li>
+    <li><a href="#s11">Dashboard Design</a></li>
+    <li><a href="#s12">Python Code</a></li>
+    <li><a href="#s13">SQL Query Collection</a></li>
+    <li><a href="#s14">Executive Summary &amp; Conclusion</a></li>
+  </ol>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<h2 id="s1">1. Dataset Understanding</h2>
+<p class="section-meta">Source file: <strong>Dark_Store_10_Minute_Company_Dataset_Cleaned.xlsx</strong> &#8212; 4 sheets covering Aug&#8211;Nov 2026 operations across 8 dark stores in Hyderabad.</p>
+
+<h3>Sheet Overview</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Sheet</th><th>Rows</th><th>Columns</th><th>Purpose</th></tr>
+<tr><td><strong>Stockout_Daily</strong></td><td>7,808</td><td>12</td><td>Daily per-store, per-category stockout tracking (demand, fill rate, reason)</td></tr>
+<tr><td><strong>Delivery_Orders</strong></td><td>4,800</td><td>19</td><td>Individual order-level delivery timing, bottleneck, and SLA data</td></tr>
+<tr><td><strong>Stockout_Monthly</strong></td><td>4</td><td>5</td><td>Monthly aggregate: total demand, stockouts, fill rate, stockout rate</td></tr>
+<tr><td><strong>Delivery_Monthly</strong></td><td>4</td><td>4</td><td>Monthly aggregate: order count, avg delivery time, breach rate</td></tr>
+</table></div>
+
+<h3>Data Types &amp; Column Classification</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Column Type</th><th>Columns</th></tr>
+<tr><td><span class="tag blue">Identifier</span></td><td>order_id, store_id</td></tr>
+<tr><td><span class="tag amber">Date / Time</span></td><td>date (Stockout_Daily), order_date, month</td></tr>
+<tr><td><span class="tag gray">Categorical</span></td><td>store_name, zone, category, stockout_reason, bottleneck_stage, sla_status</td></tr>
+<tr><td><span class="tag green">Numerical &#8211; Integer</span></td><td>demand_units, available_stock_units, inbound_units, stockout_units, items, picker_load, stockout_flag, order_hour, orders</td></tr>
+<tr><td><span class="tag blue">Numerical &#8211; Float</span></td><td>fill_rate_pct, payment_delay_min, picking_prep_min, queue_wait_min, handoff_min, delivery_travel_min, total_delivery_min, distance_km, avg_fill_rate_pct, stockout_rate_pct, avg_delivery_min, breach_rate_pct</td></tr>
+</table></div>
+
+<h3>Data Quality Summary (Before Cleaning)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Issue</th><th>Sheet(s)</th><th>Status</th></tr>
+<tr><td>Date columns stored as Excel serial numbers</td><td>Stockout_Daily, Delivery_Orders</td><td><span class="tag red">Fixed</span></td></tr>
+<tr><td>Float precision noise (e.g. 78.18000000000001)</td><td>Stockout_Daily, Stockout_Monthly, Delivery_Monthly</td><td><span class="tag red">Fixed</span></td></tr>
+<tr><td>Missing / null values</td><td>All sheets</td><td><span class="tag green">None Found</span></td></tr>
+<tr><td>Duplicate rows</td><td>All sheets</td><td><span class="tag green">None Found</span></td></tr>
+<tr><td>Negative values in numeric fields</td><td>All sheets</td><td><span class="tag green">None Found</span></td></tr>
+<tr><td>Inconsistent categorical labels</td><td>All sheets</td><td><span class="tag green">None Found</span></td></tr>
+<tr><td>total_delivery_min mismatches</td><td>Delivery_Orders</td><td><span class="tag green">All Consistent</span></td></tr>
+</table></div>
+
+<h3>Numerical Statistics &#8212; Stockout_Daily</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Column</th><th>Mean</th><th>Std</th><th>Min</th><th>25%</th><th>Median</th><th>75%</th><th>Max</th></tr>
+<tr><td>demand_units</td><td>41.27</td><td>9.32</td><td>6</td><td>35</td><td>41</td><td>47</td><td>75</td></tr>
+<tr><td>available_stock_units</td><td>42.70</td><td>13.35</td><td>0</td><td>34</td><td>42</td><td>52</td><td>93</td></tr>
+<tr><td>inbound_units</td><td>11.54</td><td>3.97</td><td>0</td><td>9</td><td>12</td><td>14</td><td>27</td></tr>
+<tr><td>stockout_units</td><td>2.98</td><td>4.85</td><td>0</td><td>0</td><td>0</td><td>5</td><td>33</td></tr>
+<tr><td>fill_rate_pct</td><td>92.21</td><td>13.45</td><td>0.0</td><td>88.37</td><td>100.0</td><td>100.0</td><td>100.0</td></tr>
+</table></div>
+
+<h3>Numerical Statistics &#8212; Delivery_Orders</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Column</th><th>Mean</th><th>Std</th><th>Min</th><th>Median</th><th>Max</th></tr>
+<tr><td>order_hour</td><td>14.6</td><td>3.52</td><td>8</td><td>15</td><td>23</td></tr>
+<tr><td>items</td><td>4.5</td><td>2.29</td><td>1</td><td>4</td><td>8</td></tr>
+<tr><td>distance_km</td><td>2.70</td><td>1.15</td><td>0.4</td><td>2.69</td><td>6.98</td></tr>
+<tr><td>picker_load</td><td>5.5</td><td>2.88</td><td>1</td><td>6</td><td>10</td></tr>
+<tr><td>queue_wait_min</td><td>6.03</td><td>2.90</td><td>0.5</td><td>6.06</td><td>13.79</td></tr>
+<tr><td>picking_prep_min</td><td>4.31</td><td>1.50</td><td>1.0</td><td>4.24</td><td>8.89</td></tr>
+<tr><td>delivery_travel_min</td><td>5.86</td><td>1.46</td><td>1.0</td><td>5.86</td><td>10.70</td></tr>
+<tr><td>total_delivery_min</td><td>19.13</td><td>4.03</td><td>7.42</td><td>19.09</td><td>31.49</td></tr>
+</table></div>
+
+<!-- ==================== SECTION 2 ==================== -->
+<h2 id="s2">2. Data Dictionary</h2>
+
+<h3>Sheet: Stockout_Daily</h3>
+<div class="dict">
+<div class="dict-row dict-head"><div>Column</div><div>Type</div><div>Description</div></div>
+<div class="dict-row"><div class="dict-col">date</div><div class="dict-type">Date</div><div>Calendar date YYYY-MM-DD; one row per store-category-day</div></div>
+<div class="dict-row"><div class="dict-col">store_id</div><div class="dict-type">String ID</div><div>Unique store code DS01&#8211;DS08; 8 dark stores across Hyderabad</div></div>
+<div class="dict-row"><div class="dict-col">store_name</div><div class="dict-type">Categorical</div><div>Human-readable store name (e.g. Hyderabad Central, Kondapur)</div></div>
+<div class="dict-row"><div class="dict-col">zone</div><div class="dict-type">Categorical</div><div>Geographic zone: Central, North, East, West</div></div>
+<div class="dict-row"><div class="dict-col">category</div><div class="dict-type">Categorical</div><div>Product category: Dairy, Beverages, Snacks, Staples, Fresh Produce, Personal Care, Household, Frozen</div></div>
+<div class="dict-row"><div class="dict-col">demand_units</div><div class="dict-type">Integer</div><div>Customer-ordered quantity for that category on that date at that store</div></div>
+<div class="dict-row"><div class="dict-col">available_stock_units</div><div class="dict-type">Integer</div><div>Units available in inventory at start-of-day before demand fulfilment</div></div>
+<div class="dict-row"><div class="dict-col">inbound_units</div><div class="dict-type">Integer</div><div>Units received from inbound replenishment that day</div></div>
+<div class="dict-row"><div class="dict-col">stockout_units</div><div class="dict-type">Integer</div><div>Units demanded but not fulfilled due to stockout</div></div>
+<div class="dict-row"><div class="dict-col">fill_rate_pct</div><div class="dict-type">Float %</div><div>% of demand fulfilled: (demand &#8722; stockout) / demand x 100</div></div>
+<div class="dict-row"><div class="dict-col">stockout_reason</div><div class="dict-type">Categorical</div><div>Root cause: No stockout / Replenishment gap / Inbound delay / Demand spike</div></div>
+<div class="dict-row"><div class="dict-col">month</div><div class="dict-type">String</div><div>Month identifier YYYY-MM; spans 2026-08 to 2026-11</div></div>
+</div>
+
+<h3>Sheet: Delivery_Orders</h3>
+<div class="dict">
+<div class="dict-row dict-head"><div>Column</div><div>Type</div><div>Description</div></div>
+<div class="dict-row"><div class="dict-col">order_id</div><div class="dict-type">String ID</div><div>Unique order identifier ORD00001&#8211;ORD04800</div></div>
+<div class="dict-row"><div class="dict-col">order_date</div><div class="dict-type">Date</div><div>Date the order was placed (YYYY-MM-DD)</div></div>
+<div class="dict-row"><div class="dict-col">store_id / zone</div><div class="dict-type">Categorical</div><div>Dark store that fulfilled the order and its geographic zone</div></div>
+<div class="dict-row"><div class="dict-col">order_hour</div><div class="dict-type">Integer</div><div>Hour of day (8&#8211;23) when the order was placed</div></div>
+<div class="dict-row"><div class="dict-col">items</div><div class="dict-type">Integer</div><div>Number of items in the order (1&#8211;8)</div></div>
+<div class="dict-row"><div class="dict-col">distance_km</div><div class="dict-type">Float</div><div>Distance from dark store to customer in km (0.4&#8211;6.98 km)</div></div>
+<div class="dict-row"><div class="dict-col">picker_load</div><div class="dict-type">Integer</div><div>Number of orders simultaneously being picked (1&#8211;10); proxy for picker congestion</div></div>
+<div class="dict-row"><div class="dict-col">stockout_flag</div><div class="dict-type">Binary</div><div>1 = at least one item affected by stockout; 0 = fully fulfilled</div></div>
+<div class="dict-row"><div class="dict-col">payment_delay_min</div><div class="dict-type">Float</div><div>Time for payment confirmation (minutes)</div></div>
+<div class="dict-row"><div class="dict-col">picking_prep_min</div><div class="dict-type">Float</div><div>Time for order picking and packing (minutes)</div></div>
+<div class="dict-row"><div class="dict-col">queue_wait_min</div><div class="dict-type">Float</div><div>Time the order waited before picking started (minutes) &#8212; largest contributor to delay</div></div>
+<div class="dict-row"><div class="dict-col">handoff_min</div><div class="dict-type">Float</div><div>Time for handoff from picker to delivery rider (minutes)</div></div>
+<div class="dict-row"><div class="dict-col">delivery_travel_min</div><div class="dict-type">Float</div><div>Actual rider travel time to customer (minutes)</div></div>
+<div class="dict-row"><div class="dict-col">total_delivery_min</div><div class="dict-type">Float</div><div>End-to-end delivery time = sum of all five components above</div></div>
+<div class="dict-row"><div class="dict-col">bottleneck_stage</div><div class="dict-type">Categorical</div><div>Primary delay stage: Picking/Queue | Delivery Distance | Picking/Preparation</div></div>
+<div class="dict-row"><div class="dict-col">sla_status</div><div class="dict-type">Categorical</div><div>SLA classification: Within 10 min | Breached 10 min</div></div>
+<div class="dict-row"><div class="dict-col">month</div><div class="dict-type">String</div><div>Month identifier YYYY-MM</div></div>
+</div>
+
+<!-- ==================== SECTION 3 ==================== -->
+<h2 id="s3">3. Data Cleaning</h2>
+<p class="section-meta">Tool: Python + openpyxl &nbsp;|&nbsp; Output: Dark_Store_10_Minute_Company_Dataset_Cleaned.xlsx</p>
+
+<div class="tbl-wrap"><table>
+<tr><th>#</th><th>Problem</th><th>Action Taken</th><th>Reason</th><th>Rows</th></tr>
+<tr><td>1</td><td><strong>date</strong> in Stockout_Daily stored as Excel serial integer</td><td>Converted datetime objects to YYYY-MM-DD string; cell formatted as text</td><td>Prevents date arithmetic errors; ensures consistent string-based grouping in SQL/Python</td><td>7,808</td></tr>
+<tr><td>2</td><td><strong>order_date</strong> in Delivery_Orders stored as Excel serial integer</td><td>Same conversion</td><td>Same reason; required for time-series analysis</td><td>4,800</td></tr>
+<tr><td>3</td><td><strong>fill_rate_pct</strong> had IEEE floating-point noise (e.g. 78.18000000000001)</td><td>Rounded to 2 decimal places via round(val, 2)</td><td>Visual noise; causes false inequality comparisons; KPI readability</td><td>2,917</td></tr>
+<tr><td>4</td><td><strong>avg_fill_rate_pct</strong> in Stockout_Monthly had excessive precision (92.00035786290321)</td><td>Rounded to 2 decimal places</td><td>Aggregate KPI readability</td><td>4</td></tr>
+<tr><td>5</td><td><strong>breach_rate_pct</strong> in Delivery_Monthly had float noise (99.23999999999999)</td><td>Rounded to 2 decimal places</td><td>Same as above</td><td>1</td></tr>
+<tr><td colspan="5" style="background:#D1FAE5;color:#065F46;font-weight:600">No action needed: Nulls (0), Duplicates (0), Negative values (0), Inconsistent labels (0), total_delivery_min mismatches (0)</td></tr>
+</table></div>
+
+<!-- ==================== SECTION 4 ==================== -->
+<h2 id="s4">4. SQL Database Analysis</h2>
+<p class="section-meta">Database: SQLite in-memory &nbsp;|&nbsp; Tables: stockout_daily, delivery_orders, stockout_monthly, delivery_monthly</p>
+
+<h3>Basic Analysis</h3>
+
+<div class="qa">
+<div class="qa-q">1.1 &#8212; Total records per table <span class="badge sql">SQL</span></div>
+<pre><code>SELECT 'stockout_daily' AS table_name, COUNT(*) AS total_rows FROM stockout_daily
+UNION ALL SELECT 'delivery_orders', COUNT(*) FROM delivery_orders
+UNION ALL SELECT 'stockout_monthly', COUNT(*) FROM stockout_monthly
+UNION ALL SELECT 'delivery_monthly', COUNT(*) FROM delivery_monthly;</code></pre>
+<div class="qa-result">stockout_daily: 7,808 &nbsp;|&nbsp; delivery_orders: 4,800 &nbsp;|&nbsp; stockout_monthly: 4 &nbsp;|&nbsp; delivery_monthly: 4</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">1.2 &#8212; Overall stockout &amp; fill rate summary <span class="badge sql">SQL</span></div>
+<pre><code>SELECT SUM(demand_units) AS total_demand, SUM(stockout_units) AS total_stockouts,
+       ROUND(AVG(fill_rate_pct),2) AS avg_fill_rate,
+       MIN(fill_rate_pct) AS min_fill_rate, MAX(fill_rate_pct) AS max_fill_rate
+FROM stockout_daily;</code></pre>
+<div class="qa-result">Total demand: 322,207 &nbsp;|&nbsp; Stockouts: 23,272 &nbsp;|&nbsp; Avg fill rate: 92.21% &nbsp;|&nbsp; Min: 0.0% &nbsp;|&nbsp; Max: 100.0%</div>
+<div class="qa-insight">7.21% of all demanded units resulted in stockouts. The min of 0.0% signals at least one day/category fully stocked out.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">1.3 &#8212; Overall delivery performance <span class="badge sql">SQL</span></div>
+<pre><code>SELECT COUNT(*) AS total_orders, ROUND(AVG(total_delivery_min),2) AS avg_delivery,
+       SUM(CASE WHEN sla_status='Breached 10 min' THEN 1 ELSE 0 END) AS breached,
+       ROUND(SUM(CASE WHEN sla_status='Breached 10 min' THEN 1.0 ELSE 0 END)/COUNT(*)*100,2) AS breach_rate_pct
+FROM delivery_orders;</code></pre>
+<div class="qa-result">4,800 orders &nbsp;|&nbsp; Avg delivery: 19.13 min &nbsp;|&nbsp; Breached: 4,766 (99.29%) &nbsp;|&nbsp; Within SLA: 34 (0.71%)</div>
+<div class="qa-insight">The 10-minute SLA is virtually never met. Average delivery is nearly 2x the target. This is a systemic operational issue, not an outlier problem.</div>
+</div>
+
+<h3>Intermediate Analysis</h3>
+
+<div class="qa">
+<div class="qa-q">2.1 &#8212; Stockout units by category, ranked worst to best <span class="badge sql">SQL</span></div>
+<pre><code>SELECT category, SUM(demand_units) AS total_demand, SUM(stockout_units) AS total_stockouts,
+       ROUND(AVG(fill_rate_pct),2) AS avg_fill_rate,
+       ROUND(SUM(stockout_units)*100.0/SUM(demand_units),2) AS stockout_rate_pct
+FROM stockout_daily GROUP BY category ORDER BY total_stockouts DESC;</code></pre>
+<div class="qa-result">Fresh Produce: 3,070 units (7.63%) &nbsp;|&nbsp; Personal Care: 3,021 (7.52%) &nbsp;|&nbsp; Snacks: 2,999 (7.48%) &nbsp;|&nbsp; Dairy: 2,993 (7.51%) &nbsp;|&nbsp; Frozen: 2,663 (6.65%) &#8212; best</div>
+<div class="qa-insight">Fresh Produce has both the highest stockout volume and lowest fill rate (91.69%). This is the most critical category to fix.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">2.2 &#8212; Store performance ranked worst to best <span class="badge sql">SQL</span></div>
+<pre><code>SELECT store_id, store_name, zone, SUM(stockout_units) AS total_stockouts,
+       ROUND(AVG(fill_rate_pct),2) AS avg_fill_rate
+FROM stockout_daily GROUP BY store_id ORDER BY avg_fill_rate ASC;</code></pre>
+<div class="qa-result">Worst: Hyderabad West 91.75% (3,012 stockouts) &nbsp;|&nbsp; Hyderabad North 91.77% (3,080) &nbsp;|&nbsp; Best: Secunderabad 92.80% (2,666)</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">2.3 &#8212; Monthly stockout trend <span class="badge sql">SQL</span></div>
+<pre><code>SELECT month, SUM(demand_units) AS demand, SUM(stockout_units) AS stockouts,
+       ROUND(AVG(fill_rate_pct),2) AS avg_fill_rate,
+       ROUND(SUM(stockout_units)*100.0/SUM(demand_units),2) AS stockout_rate_pct
+FROM stockout_daily GROUP BY month ORDER BY month;</code></pre>
+<div class="qa-result">Aug: 7.47% &nbsp;|&nbsp; Sep: 7.85% (worst) &nbsp;|&nbsp; Oct: 7.07% &nbsp;|&nbsp; Nov: 6.58% (best)</div>
+<div class="qa-insight">Stockout rate peaked in September then improved consistently. The 4-month trend is directionally positive.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">2.4 &#8212; Stockout reason breakdown <span class="badge sql">SQL</span></div>
+<pre><code>SELECT stockout_reason, COUNT(*) AS occurrences, SUM(stockout_units) AS total_stockout_units,
+       ROUND(COUNT(*)*100.0/(SELECT COUNT(*) FROM stockout_daily WHERE stockout_reason!='No stockout'),2) AS pct_of_events
+FROM stockout_daily WHERE stockout_reason != 'No stockout'
+GROUP BY stockout_reason ORDER BY occurrences DESC;</code></pre>
+<div class="qa-result">Replenishment gap: 2,718 events (83.81%) &nbsp;|&nbsp; Inbound delay: 484 (14.92%) &nbsp;|&nbsp; Demand spike: 41 (1.26%)</div>
+<div class="qa-insight">Over 83% of stockout events stem from replenishment gaps &#8212; an inventory management problem, not a supplier problem.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">2.5 &#8212; Bottleneck stage analysis <span class="badge sql">SQL</span></div>
+<pre><code>SELECT bottleneck_stage, COUNT(*) AS orders, ROUND(AVG(total_delivery_min),2) AS avg_delivery_min,
+       ROUND(AVG(queue_wait_min),2) AS avg_queue_wait,
+       ROUND(COUNT(*)*100.0/(SELECT COUNT(*) FROM delivery_orders),2) AS pct_share
+FROM delivery_orders GROUP BY bottleneck_stage ORDER BY orders DESC;</code></pre>
+<div class="qa-result">Picking/Queue: 2,356 orders (49.1%), avg 21.14 min &nbsp;|&nbsp; Delivery Distance: 2,014 (41.96%), avg 17.08 min &nbsp;|&nbsp; Picking/Prep: 430 (8.96%), avg 17.67 min</div>
+<div class="qa-insight">Queue wait is the #1 bottleneck &#8212; nearly half of all orders and the highest delivery time (21.14 min).</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">2.6 &#8212; Peak hour vs off-peak delivery breach comparison <span class="badge sql">SQL</span></div>
+<pre><code>SELECT
+  CASE WHEN order_hour BETWEEN 12 AND 14 THEN 'Lunch Peak (12-14h)'
+       WHEN order_hour BETWEEN 18 AND 21 THEN 'Evening Peak (18-21h)'
+       ELSE 'Off-Peak' END AS period,
+  COUNT(*) AS orders, ROUND(AVG(total_delivery_min),2) AS avg_delivery,
+  ROUND(SUM(CASE WHEN sla_status='Breached 10 min' THEN 1.0 ELSE 0 END)/COUNT(*)*100,2) AS breach_rate
+FROM delivery_orders GROUP BY period ORDER BY breach_rate DESC;</code></pre>
+<div class="qa-result">Evening Peak: 99.80% breach &nbsp;|&nbsp; Lunch Peak: 99.30% &nbsp;|&nbsp; Off-Peak: 99.09%</div>
+<div class="qa-insight">Even off-peak has a 99.09% breach rate, confirming the SLA issue is structural, not just a peak-time problem.</div>
+</div>
+
+<h3>Advanced Analysis (CTEs, Window Functions)</h3>
+
+<div class="qa">
+<div class="qa-q">3.1 &#8212; Month-over-month stockout rate change (CTE + LAG) <span class="badge sql">SQL</span></div>
+<pre><code>WITH monthly AS (
+  SELECT month, ROUND(SUM(stockout_units)*100.0/SUM(demand_units),2) AS stockout_rate
+  FROM stockout_daily GROUP BY month
+),
+mom AS (SELECT *, LAG(stockout_rate) OVER (ORDER BY month) AS prev FROM monthly)
+SELECT month, stockout_rate, ROUND(stockout_rate-prev, 2) AS rate_change_pp FROM mom;</code></pre>
+<div class="qa-result">Aug&#8594;Sep: +0.38pp &nbsp;|&nbsp; Sep&#8594;Oct: &#8722;0.78pp &nbsp;|&nbsp; Oct&#8594;Nov: &#8722;0.49pp</div>
+<div class="qa-insight">After a dip in September, operations improved in October and November &#8212; a positive recovery trend.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">3.2 &#8212; Store performance tier (CASE WHEN + CTE) <span class="badge sql">SQL</span></div>
+<pre><code>WITH sp AS (SELECT store_name, zone, ROUND(AVG(fill_rate_pct),2) fr FROM stockout_daily GROUP BY store_name, zone)
+SELECT *, CASE WHEN fr>=93 THEN 'High Performer'
+               WHEN fr>=92 THEN 'Average Performer'
+               WHEN fr>=91 THEN 'Below Average'
+               ELSE 'Poor Performer' END AS tier
+FROM sp ORDER BY fr DESC;</code></pre>
+<div class="qa-result">Secunderabad: Average Performer (92.80) &nbsp;|&nbsp; Gachibowli: Average (92.44) &nbsp;|&nbsp; Hyderabad West &amp; North: Below Average (&lt;92)</div>
+<div class="qa-insight">No store achieves "High Performer" (&#8805;93%). The entire network operates in an Average-or-Below band.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">3.3 &#8212; Stockout flag impact on delivery time <span class="badge sql">SQL</span></div>
+<pre><code>SELECT stockout_flag, COUNT(*) AS orders, ROUND(AVG(total_delivery_min),2) AS avg_delivery_min,
+       ROUND(AVG(queue_wait_min),2) AS avg_queue_min
+FROM delivery_orders GROUP BY stockout_flag;</code></pre>
+<div class="qa-result">Stockout=0 (4,175 orders): 18.73 min, queue 5.65 min &nbsp;|&nbsp; Stockout=1 (625 orders): 21.74 min, queue 8.57 min</div>
+<div class="qa-insight">Orders with stockout take 3 extra minutes (+16%). Queue time nearly doubles (+52%). Stockouts directly hurt delivery.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">3.4 &#8212; Distance band analysis <span class="badge sql">SQL</span></div>
+<pre><code>SELECT CASE WHEN distance_km&lt;1.5 THEN '0-1.5km' WHEN distance_km&lt;3.0 THEN '1.5-3km'
+            WHEN distance_km&lt;4.5 THEN '3-4.5km' ELSE '4.5+km' END AS distance_band,
+       COUNT(*) AS orders, ROUND(AVG(delivery_travel_min),2) AS avg_travel,
+       ROUND(AVG(total_delivery_min),2) AS avg_total
+FROM delivery_orders GROUP BY distance_band ORDER BY avg_total DESC;</code></pre>
+<div class="qa-result">4.5+ km: 21.48 min &nbsp;|&nbsp; 3&#8211;4.5 km: 19.90 min &nbsp;|&nbsp; 1.5&#8211;3 km: 18.75 min &nbsp;|&nbsp; 0&#8211;1.5 km: 17.65 min</div>
+<div class="qa-insight">Even the closest deliveries average 17.65 min &#8212; 76% over the 10-min SLA. Internal processing times dominate, not distance.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">3.5 &#8212; Monthly combined scorecard (JOIN) <span class="badge sql">SQL</span></div>
+<pre><code>SELECT s.month, s.stockout_rate_pct, s.avg_fill_rate_pct,
+       d.orders, d.avg_delivery_min, d.breach_rate_pct
+FROM stockout_monthly s JOIN delivery_monthly d ON s.month = d.month ORDER BY s.month;</code></pre>
+<div class="qa-result">Aug&#8211;Nov: Stockout rate fell 7.47%&#8594;6.58%; avg delivery rose 19.01&#8594;19.22 min; breach rate stable ~99.3%</div>
+<div class="qa-insight">Inventory health improved month-over-month but delivery speed did not. These are two independent operational challenges.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">3.6 &#8212; Top-3 worst stores per month (RANK + Window) <span class="badge sql">SQL</span></div>
+<pre><code>WITH store_month AS (
+  SELECT month, store_name, SUM(stockout_units) stockouts,
+         RANK() OVER (PARTITION BY month ORDER BY SUM(stockout_units) DESC) rnk
+  FROM stockout_daily GROUP BY month, store_name
+)
+SELECT month, store_name, stockouts, rnk FROM store_month WHERE rnk&lt;=3 ORDER BY month, rnk;</code></pre>
+<div class="qa-result">Aug: West, Kondapur, North &nbsp;|&nbsp; Sep: North, West, East &nbsp;|&nbsp; Oct: North, LB Nagar, Central &nbsp;|&nbsp; Nov: East, Kondapur, LB Nagar</div>
+<div class="qa-insight">Hyderabad North and Hyderabad West appear in the top-3 worst for 3 of 4 months. They need persistent attention.</div>
+</div>
+
+<!-- ==================== SECTION 5 ==================== -->
+<h2 id="s5">5. Python EDA &amp; Statistical Analysis</h2>
+<p class="section-meta">Libraries: Pandas, NumPy, Matplotlib, Seaborn, SciPy &nbsp;<span class="badge py">Python</span></p>
+
+<h3>Key Statistics</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Finding</th><th>Value</th></tr>
+<tr><td>Total demand units (Aug&#8211;Nov)</td><td>322,207</td></tr>
+<tr><td>Total stockout units</td><td>23,272</td></tr>
+<tr><td>Overall avg fill rate</td><td>92.21%</td></tr>
+<tr><td>Worst category avg fill rate</td><td>Fresh Produce &#8212; 91.69%</td></tr>
+<tr><td>Best category avg fill rate</td><td>Frozen &#8212; 92.90%</td></tr>
+<tr><td>Worst store avg fill rate</td><td>Hyderabad West &#8212; 91.75%</td></tr>
+<tr><td>Best store avg fill rate</td><td>Secunderabad &#8212; 92.80%</td></tr>
+<tr><td>Queue wait correlation with total delivery</td><td><strong>r = 0.782</strong> (strong)</td></tr>
+<tr><td>Picker load correlation with queue wait</td><td><strong>r = 0.917</strong> (very strong)</td></tr>
+<tr><td>Distance correlation with travel time</td><td><strong>r = 0.681</strong> (moderate-strong)</td></tr>
+<tr><td>Stockout orders delivery time vs normal</td><td>21.74 vs 18.73 min (+16.1%)</td></tr>
+<tr><td>Peak order hour</td><td>15:00 (3 PM), 505 orders</td></tr>
+<tr><td>Orders within 10-min SLA</td><td>34 of 4,800 (0.71%)</td></tr>
+</table></div>
+
+<h3>Correlation Analysis</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Variable Pair</th><th>Correlation (r)</th><th>Interpretation</th></tr>
+<tr><td>picker_load &#8596; queue_wait_min</td><td style="color:#EF4444;font-weight:700">0.917</td><td>Very strong: congested pickers cause most of the queue time</td></tr>
+<tr><td>queue_wait_min &#8596; total_delivery_min</td><td style="color:#EF4444;font-weight:700">0.782</td><td>Strong: queue time is the primary driver of total delivery delay</td></tr>
+<tr><td>distance_km &#8596; delivery_travel_min</td><td style="color:#F59E0B;font-weight:700">0.681</td><td>Moderate-strong: distance matters but isn't the primary bottleneck</td></tr>
+</table></div>
+
+<h3>Zone-wise Stockout Summary</h3>
+<div>
+<div class="bar-row"><div class="bar-label">West Zone</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#EF4444"></div></div><div class="bar-val">8,737 units</div></div>
+<div class="bar-row"><div class="bar-label">East Zone</div><div class="bar-track"><div class="bar-fill" style="width:67%;background:#F59E0B"></div></div><div class="bar-val">5,930 units</div></div>
+<div class="bar-row"><div class="bar-label">North Zone</div><div class="bar-track"><div class="bar-fill" style="width:65%;background:#F59E0B"></div></div><div class="bar-val">5,746 units</div></div>
+<div class="bar-row"><div class="bar-label">Central Zone</div><div class="bar-track"><div class="bar-fill" style="width:32%;background:#10B981"></div></div><div class="bar-val">2,859 units</div></div>
+</div>
+
+<h3>Delivery Time Component Breakdown (avg per order)</h3>
+<div>
+<div class="bar-row"><div class="bar-label">Queue Wait</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#EF4444"></div></div><div class="bar-val">6.03 min</div></div>
+<div class="bar-row"><div class="bar-label">Travel Time</div><div class="bar-track"><div class="bar-fill" style="width:97%;background:#F59E0B"></div></div><div class="bar-val">5.86 min</div></div>
+<div class="bar-row"><div class="bar-label">Picking/Prep</div><div class="bar-track"><div class="bar-fill" style="width:71%;background:#3b82d4"></div></div><div class="bar-val">4.31 min</div></div>
+<div class="bar-row"><div class="bar-label">Handoff</div><div class="bar-track"><div class="bar-fill" style="width:35%;background:#8B5CF6"></div></div><div class="bar-val">2.12 min</div></div>
+<div class="bar-row"><div class="bar-label">Payment Delay</div><div class="bar-track"><div class="bar-fill" style="width:13%;background:#10B981"></div></div><div class="bar-val">0.80 min</div></div>
+</div>
+<p style="font-size:12px;color:#57606a;margin-top:8px">Total average: <strong>19.13 min</strong> vs 10-min SLA target</p>
+
+<!-- ==================== SECTION 6 ==================== -->
+<h2 id="s6">6. Visualizations</h2>
+<p class="section-meta">17 charts generated and saved as PNG files in the charts/ folder.</p>
+<div class="tbl-wrap"><table>
+<tr><th>#</th><th>Chart</th><th>Type</th><th>Key Finding</th></tr>
+<tr><td>C1</td><td>Monthly Stockout Rate Trend</td><td>Line</td><td>Peaked at 7.85% (Sep) &#8594; improved to 6.58% (Nov)</td></tr>
+<tr><td>C2</td><td>Monthly Average Fill Rate Trend</td><td>Line</td><td>Dipped to 91.54% in Sep, recovered to 92.85% by Nov</td></tr>
+<tr><td>C3</td><td>Stockout Units by Category</td><td>Bar</td><td>Fresh Produce worst (3,070), Frozen best (2,663)</td></tr>
+<tr><td>C4</td><td>Fill Rate Distribution by Category</td><td>Box Plot</td><td>Fresh Produce has widest spread; Frozen most consistent</td></tr>
+<tr><td>C5</td><td>Stockout Reason Breakdown</td><td>Donut</td><td>Replenishment gap dominates at 83.81%</td></tr>
+<tr><td>C6</td><td>Store-wise Avg Fill Rate</td><td>Horizontal Bar</td><td>Hyderabad West &amp; North below overall average</td></tr>
+<tr><td>C7</td><td>Monthly SLA Breach Rate Trend</td><td>Line</td><td>Consistently &gt;99.2% across all months</td></tr>
+<tr><td>C8</td><td>Bottleneck Stage Distribution</td><td>Bar</td><td>Picking/Queue 49.1% of orders &#8212; dominant bottleneck</td></tr>
+<tr><td>C9</td><td>Avg Delivery Time by Bottleneck</td><td>Bar</td><td>Queue-bottleneck orders average 21.14 min (worst)</td></tr>
+<tr><td>C10</td><td>Store-wise Avg Total Delivery Time</td><td>Horizontal Bar</td><td>Hyderabad East worst at 19.22 min</td></tr>
+<tr><td>C11</td><td>Hourly Order Volume</td><td>Bar</td><td>Peak: 15:00 (505 orders); secondary peak: 16:00 (503)</td></tr>
+<tr><td>C12</td><td>Total Delivery Time Distribution</td><td>Histogram</td><td>Right-skewed; nearly zero orders under 10 min</td></tr>
+<tr><td>C13</td><td>Store x Category Fill Rate Heatmap</td><td>Heatmap</td><td>Fresh Produce &amp; Personal Care universally low</td></tr>
+<tr><td>C14</td><td>Stockout Events by Store &amp; Reason</td><td>Stacked Bar</td><td>All stores dominated by Replenishment gap</td></tr>
+<tr><td>C15</td><td>Queue Wait vs Total Delivery (scatter)</td><td>Scatter</td><td>Strong linear relationship (r=0.782)</td></tr>
+<tr><td>C16</td><td>Zone-wise SLA Breach Rate</td><td>Bar</td><td>Central zone 100% breach rate</td></tr>
+<tr><td>C17</td><td>Monthly Order Volume</td><td>Bar</td><td>November highest (1,230 orders) &#8212; growing demand</td></tr>
+</table></div>
+
+<!-- ==================== SECTION 7 ==================== -->
+<h2 id="s7">7. Business Questions &amp; Answers</h2>
+
+<div class="qa">
+<div class="qa-q">BQ1 &#8212; What is the overall stockout rate and fill rate? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Stockout rate: 7.21% (23,272 units out of 322,207 demanded) | Avg fill rate: 92.21%</div>
+<div class="qa-insight">Approximately 1 in 14 demanded units goes unfulfilled. For a 10-minute delivery promise, this is a significant availability gap.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ2 &#8212; Which product category has the worst stockout performance? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Fresh Produce: 3,070 stockout units, fill rate 91.69%, stockout rate 7.63%</div>
+<div class="qa-insight">Fresh Produce's short shelf life and variable demand make it the hardest to manage. It needs demand-based daily replenishment.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ3 &#8212; Which store has the worst inventory performance? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Hyderabad West (DS04): Fill rate 91.75%, 3,012 stockout units. Hyderabad North (DS02): 91.77%, 3,080 units.</div>
+<div class="qa-insight">Both stores need priority inventory audits. Hyderabad North has the highest absolute stockout count.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ4 &#8212; What is the primary cause of stockouts? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Replenishment gap: 83.81% of all stockout events | Inbound delay: 14.92% | Demand spike: 1.26%</div>
+<div class="qa-insight">Poor reorder planning is the root cause &#8212; not supplier failures. Better safety stock levels will address the vast majority.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ5 &#8212; What is the actual 10-min SLA breach rate? <span class="badge sql">SQL</span></div>
+<div class="qa-result">99.29% of 4,800 orders breached the 10-minute SLA. Only 34 orders were delivered within 10 minutes.</div>
+<div class="qa-insight">The 10-minute promise is not operationally feasible at current setup. Average delivery of 19.13 min is 91% over target.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ6 &#8212; What is the main delivery bottleneck? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Picking/Queue: 49.1% of orders, avg 21.14 min total. Queue wait alone averages 6.03 min per order.</div>
+<div class="qa-insight">Queue congestion &#8212; directly driven by picker_load (r=0.917) &#8212; is the number-one bottleneck.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ7 &#8212; Does picker congestion cause the queue problem? <span class="badge py">Python</span></div>
+<div class="qa-result">Correlation: picker_load &#8596; queue_wait_min = 0.917 (very strong)</div>
+<div class="qa-insight">Yes, definitively. When picker_load is high (8&#8211;10), queue waits spike. Staffing up during peak hours will directly cut queue time.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ8 &#8212; Does distance explain the breach rate? <span class="badge py">Python</span></div>
+<div class="qa-result">Even orders under 1.5 km average 17.65 min total. Distance-travel correlation = 0.681.</div>
+<div class="qa-insight">Distance is a secondary factor. Even the shortest-distance deliveries far exceed 10 min. Internal processing must be fixed first.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ9 &#8212; Are there monthly trends in stockout or delivery performance? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Stockout rate improved: Sep 7.85% &#8594; Nov 6.58%. Delivery unchanged: 19.01 &#8594; 19.22 min.</div>
+<div class="qa-insight">Inventory management improved over 4 months. Delivery speed did not &#8212; different root cause requiring different solutions.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ10 &#8212; How do stockouts affect delivery performance? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Orders with stockout: avg 21.74 min vs 18.73 min without (+16.1%); queue time 8.57 vs 5.65 min (+52%).</div>
+<div class="qa-insight">Stockouts create cascading delays &#8212; pickers spend more time searching for substitutes, creating queue congestion.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ11 &#8212; Which zone has the most delivery problems? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Central zone: 100% breach rate (every order late). East zone: 99.08% (best).</div>
+<div class="qa-insight">Central zone's 100% breach rate indicates structural issues. It deserves a focused operational review.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ12 &#8212; What are the peak delivery hours? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Peak volume: 15:00 (505 orders). Evening peak (18&#8211;21h): 99.80% breach rate &#8212; highest of all periods.</div>
+<div class="qa-insight">Evening hours drive the worst SLA compliance. Rider and picker capacity must be boosted during 18&#8211;21h.</div>
+</div>
+
+<div class="qa">
+<div class="qa-q">BQ13 &#8212; Is demand growing over the period? <span class="badge sql">SQL</span></div>
+<div class="qa-result">Demand: Aug 77,357 &#8594; Nov 85,151 units (+10.1%). Orders: Aug 1,196 &#8594; Nov 1,230 (+2.8%).</div>
+<div class="qa-insight">Both demand and orders are growing. Without scaling capacity, performance will deteriorate despite current improvements.</div>
+</div>
+
+<!-- ==================== SECTION 8 ==================== -->
+<h2 id="s8">8. Key Insights</h2>
+
+<h3>Overall Insights</h3>
+<div class="insight-grid">
+<div class="insight red"><div class="insight-title">99.29% SLA Breach Rate &#8212; Systemic Crisis</div><div class="insight-body">Only 34 of 4,800 orders (0.71%) were delivered within 10 minutes. Average delivery time is 19.13 min &#8212; 91% above target.</div></div>
+<div class="insight amber"><div class="insight-title">7.21% Stockout Rate Across 322K Demand Units</div><div class="insight-body">23,272 units were stocked out over 4 months &#8212; a direct revenue and customer satisfaction loss.</div></div>
+<div class="insight blue"><div class="insight-title">Demand Growing +10% (Aug&#8594;Nov)</div><div class="insight-body">Total demand grew from 77,357 to 85,151 units. Current infrastructure is not scaling to meet this growth.</div></div>
+<div class="insight green"><div class="insight-title">Inventory Improving Month-over-Month</div><div class="insight-body">Stockout rate fell from 7.85% (Sep) to 6.58% (Nov) &#8212; a positive 1.27pp improvement over 2 months.</div></div>
+</div>
+
+<h3>Performance Insights</h3>
+<div class="insight-grid">
+<div class="insight red"><div class="insight-title">Fresh Produce &#8212; Worst Category</div><div class="insight-body">Fill rate 91.69%, stockout rate 7.63%, 3,070 units lost. Its perishable nature demands tighter, demand-driven replenishment.</div></div>
+<div class="insight green"><div class="insight-title">Frozen &#8212; Best Category</div><div class="insight-body">Fill rate 92.90%, stockout rate 6.65%. Longer shelf life enables safer stock buffers and stable performance.</div></div>
+<div class="insight red"><div class="insight-title">Hyderabad West &amp; North &#8212; Worst Stores</div><div class="insight-body">Both below 92% fill rate; Hyderabad North has the highest absolute stockout count (3,080 units).</div></div>
+<div class="insight green"><div class="insight-title">Secunderabad &#8212; Best Store</div><div class="insight-body">Fill rate 92.80%, lowest stockout count (2,666 units). Operational practices here should be replicated.</div></div>
+</div>
+
+<h3>Problem Areas</h3>
+<div class="insight-grid">
+<div class="insight red"><div class="insight-title">Picking Queue &#8212; #1 Delivery Bottleneck</div><div class="insight-body">49.1% of orders bottlenecked by queue; avg queue wait 6.03 min. Picker load correlates at r=0.917 with queue time. Understaffing is the root cause.</div></div>
+<div class="insight red"><div class="insight-title">Replenishment Gap &#8212; #1 Stockout Cause</div><div class="insight-body">83.81% of all stockout events are due to replenishment gaps. Reorder points and safety stock levels are systematically too low.</div></div>
+<div class="insight amber"><div class="insight-title">Central Zone &#8212; 100% SLA Breach</div><div class="insight-body">Every single order from the Central zone breached the 10-minute SLA. This demands an immediate operational audit.</div></div>
+<div class="insight amber"><div class="insight-title">Stockout &#8594; Delivery Cascade Effect</div><div class="insight-body">Orders with stockout flags average 21.74 min vs 18.73 min &#8212; a +16% penalty. Queue time nearly doubles (+52%).</div></div>
+</div>
+
+<h3>Opportunity Areas</h3>
+<div class="insight-grid">
+<div class="insight green"><div class="insight-title">Picker Staffing &#8212; High-Impact Quick Win</div><div class="insight-body">Adding 2&#8211;3 pickers per shift during peak hours (13&#8211;17h, 18&#8211;21h) can directly cut the dominant bottleneck given r=0.917 correlation.</div></div>
+<div class="insight green"><div class="insight-title">Safety Stock Optimisation</div><div class="insight-body">83.81% of stockout events can be reduced by better replenishment planning. Data-driven reorder points per store-category-day can achieve this.</div></div>
+<div class="insight purple"><div class="insight-title">Learn from Secunderabad Best Practices</div><div class="insight-body">The best-performing store has 414 fewer stockouts than the worst. Replicating its processes across the network is a scalable improvement.</div></div>
+<div class="insight purple"><div class="insight-title">Near-Store Demand Zone Prioritisation</div><div class="insight-body">If stores can prioritise nearby delivery zones and assign dedicated riders, some short-distance orders could approach the SLA.</div></div>
+</div>
+
+<!-- ==================== SECTION 9 ==================== -->
+<h2 id="s9">9. KPI Analysis</h2>
+
+<div class="kpi-grid">
+<div class="kpi red"><div class="kpi-label">SLA Breach Rate</div><div class="kpi-value">99.29%</div><div class="kpi-sub">4,766 of 4,800 orders</div></div>
+<div class="kpi amber"><div class="kpi-label">Avg Delivery Time</div><div class="kpi-value">19.13 min</div><div class="kpi-sub">Target: 10 min</div></div>
+<div class="kpi amber"><div class="kpi-label">Overall Fill Rate</div><div class="kpi-value">92.21%</div><div class="kpi-sub">Target: &#8805;95%</div></div>
+<div class="kpi amber"><div class="kpi-label">Stockout Rate</div><div class="kpi-value">7.21%</div><div class="kpi-sub">23,272 units lost</div></div>
+<div class="kpi blue"><div class="kpi-label">Total Orders</div><div class="kpi-value">4,800</div><div class="kpi-sub">Aug&#8211;Nov 2026</div></div>
+<div class="kpi blue"><div class="kpi-label">Total Demand</div><div class="kpi-value">322,207</div><div class="kpi-sub">Units, 8 categories</div></div>
+<div class="kpi green"><div class="kpi-label">Best Store FR</div><div class="kpi-value">92.80%</div><div class="kpi-sub">Secunderabad</div></div>
+<div class="kpi green"><div class="kpi-label">Best Category FR</div><div class="kpi-value">92.90%</div><div class="kpi-sub">Frozen</div></div>
+<div class="kpi blue"><div class="kpi-label">Avg Queue Wait</div><div class="kpi-value">6.03 min</div><div class="kpi-sub">31.5% of delivery time</div></div>
+<div class="kpi blue"><div class="kpi-label">Demand Growth</div><div class="kpi-value">+10.1%</div><div class="kpi-sub">Aug 77K &#8594; Nov 85K units</div></div>
+</div>
+
+<h3>KPI Formulae &amp; Targets</h3>
+<div class="tbl-wrap"><table>
+<tr><th>KPI</th><th>Formula</th><th>Current Value</th><th>Target</th><th>Gap</th></tr>
+<tr><td>Fill Rate %</td><td>(demand &#8722; stockout) / demand x 100</td><td>92.21%</td><td>&#8805;95%</td><td><span class="tag red">&#8722;2.79pp</span></td></tr>
+<tr><td>Stockout Rate %</td><td>stockout_units / demand_units x 100</td><td>7.21%</td><td>&#8804;5%</td><td><span class="tag red">+2.21pp</span></td></tr>
+<tr><td>SLA Breach Rate %</td><td>breached_orders / total_orders x 100</td><td>99.29%</td><td>&#8804;20%</td><td><span class="tag red">+79.29pp</span></td></tr>
+<tr><td>Avg Delivery Time</td><td>mean(total_delivery_min)</td><td>19.13 min</td><td>&#8804;10 min</td><td><span class="tag red">+9.13 min</span></td></tr>
+<tr><td>Queue Wait Share</td><td>avg_queue / avg_total x 100</td><td>31.5%</td><td>&#8804;15%</td><td><span class="tag red">+16.5pp</span></td></tr>
+<tr><td>Replenishment Gap Share</td><td>replenishment_events / total_stockout_events x 100</td><td>83.81%</td><td>&#8804;40%</td><td><span class="tag red">+43.81pp</span></td></tr>
+<tr><td>MoM Fill Rate Improvement</td><td>Nov_rate &#8722; Sep_rate</td><td>+1.27pp</td><td>Positive</td><td><span class="tag green">On Track</span></td></tr>
+<tr><td>Demand Growth Rate</td><td>(Nov &#8722; Aug) / Aug x 100</td><td>+10.1%</td><td>Positive</td><td><span class="tag green">On Track</span></td></tr>
+</table></div>
+
+<!-- ==================== SECTION 10 ==================== -->
+<h2 id="s10">10. Recommendations</h2>
+
+<div class="rec">
+<div class="rec-title">R1 &#8212; Increase Picker Staffing During Peak Hours</div>
+<div class="rec-row"><div class="rec-label">Finding</div><div>Picker load &#8594; queue wait correlation = 0.917. Queue wait (6.03 min avg) is the single largest time component, bottlenecking 49.1% of all orders. Evening peak (18&#8211;21h) has 99.80% breach rate.</div></div>
+<div class="rec-row"><div class="rec-label">Action</div><div>Add 2&#8211;3 dedicated pickers per store during 12&#8211;17h and 18&#8211;21h slots. Implement dynamic staffing based on real-time order forecast.</div></div>
+<div class="rec-row"><div class="rec-label">Impact</div><div>If queue wait is halved from 6.03 to 3 min, average delivery drops from 19.13 to ~16.1 min &#8212; a 16% improvement.</div></div>
+</div>
+
+<div class="rec">
+<div class="rec-title">R2 &#8212; Implement Demand-Driven Replenishment (Fresh Produce &amp; Dairy First)</div>
+<div class="rec-row"><div class="rec-label">Finding</div><div>83.81% of stockout events are replenishment gaps. Fresh Produce (91.69%) and Dairy (91.77%) are consistently in the worst tier every month.</div></div>
+<div class="rec-row"><div class="rec-label">Action</div><div>Implement per-store, per-category daily reorder point calculation based on rolling 7-day demand average + 20% safety buffer. Fresh Produce should use same-day inbound triggers.</div></div>
+<div class="rec-row"><div class="rec-label">Impact</div><div>Addressing 83.81% of stockout events could reduce stockout rate from 7.21% to below 5% (target), saving ~11,000+ units of unmet demand over 4 months.</div></div>
+</div>
+
+<div class="rec">
+<div class="rec-title">R3 &#8212; Conduct Operational Audit at Hyderabad West (DS04) and Hyderabad North (DS02)</div>
+<div class="rec-row"><div class="rec-label">Finding</div><div>DS04 has 91.75% fill rate (worst); DS02 has 91.77% and highest absolute stockout count (3,080 units). Both are below the 92.21% network average.</div></div>
+<div class="rec-row"><div class="rec-label">Action</div><div>Conduct a 2-week audit of receiving procedures, inventory count accuracy, storage layout, and replenishment schedules. Cross-train staff from Secunderabad (best store).</div></div>
+<div class="rec-row"><div class="rec-label">Impact</div><div>Bringing both stores to the network average would recover ~700+ units per month.</div></div>
+</div>
+
+<div class="rec">
+<div class="rec-title">R4 &#8212; Prioritise Near-Distance Orders for SLA Compliance</div>
+<div class="rec-row"><div class="rec-label">Finding</div><div>Orders &#8804;1.5 km still average 17.65 min total. Travel time for these is only 4.38 min &#8212; internal processing accounts for the gap.</div></div>
+<div class="rec-row"><div class="rec-label">Action</div><div>Implement a priority queue for near-distance orders (&#8804;1.5 km). Pre-stage high-velocity SKUs for fast pick. Assign dedicated fast-lane pickers.</div></div>
+<div class="rec-row"><div class="rec-label">Impact</div><div>743 orders (15.5%) are under 1.5 km. If even 50% of these achieve &#8804;10 min, SLA compliance rises from 0.71% to ~8% &#8212; a 10x improvement in that segment.</div></div>
+</div>
+
+<div class="rec">
+<div class="rec-title">R5 &#8212; Deploy Real-Time KPI Dashboard for Store Managers</div>
+<div class="rec-row"><div class="rec-label">Finding</div><div>The 10-minute SLA has been breached every month (99%+) with no improvement in delivery time. Managers lack real-time visibility to intervene.</div></div>
+<div class="rec-row"><div class="rec-label">Action</div><div>Deploy a live dashboard showing: current picker load, queue wait time, hourly breach rate, stockout alerts per category. Set automated alerts when picker_load &gt; 7 or queue_wait &gt; 5 min.</div></div>
+<div class="rec-row"><div class="rec-label">Impact</div><div>Real-time visibility enables managers to mobilise pickers before SLAs are breached, turning a reactive operation into a proactive one.</div></div>
+</div>
+
+<div class="rec">
+<div class="rec-title">R6 &#8212; Investigate Central Zone for Structural Delivery Issues</div>
+<div class="rec-row"><div class="rec-label">Finding</div><div>Central zone has a 100% SLA breach rate &#8212; every single order is late.</div></div>
+<div class="rec-row"><div class="rec-label">Action</div><div>Map delivery zones relative to store DS01 (Hyderabad Central). Assess whether store location is optimal. Consider a micro-fulfilment point for dense residential clusters.</div></div>
+<div class="rec-row"><div class="rec-label">Impact</div><div>Even a 50% improvement in Central zone SLA compliance would add ~300 on-time deliveries per 4-month period.</div></div>
+</div>
+
+<!-- ==================== SECTION 11 ==================== -->
+<h2 id="s11">11. Dashboard Design</h2>
+
+<h3>KPI Cards (Top Row)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Card</th><th>Value</th><th>Colour Signal</th></tr>
+<tr><td>Overall Fill Rate %</td><td>92.21%</td><td><span class="tag amber">Amber</span> (below 95% target)</td></tr>
+<tr><td>Stockout Rate %</td><td>7.21%</td><td><span class="tag red">Red</span> (above 5% threshold)</td></tr>
+<tr><td>10-Min SLA Breach %</td><td>99.29%</td><td><span class="tag red">Red</span></td></tr>
+<tr><td>Avg Delivery Time (min)</td><td>19.13</td><td><span class="tag red">Red</span> (vs 10 min target)</td></tr>
+<tr><td>Total Orders</td><td>4,800</td><td><span class="tag blue">Info</span></td></tr>
+<tr><td>Avg Queue Wait (min)</td><td>6.03</td><td><span class="tag red">Red</span></td></tr>
+</table></div>
+
+<h3>Suggested Filters</h3>
+<ul style="font-size:13px;padding-left:20px;line-height:2">
+  <li><strong>Month:</strong> 2026-08, 2026-09, 2026-10, 2026-11</li>
+  <li><strong>Zone:</strong> Central, North, East, West</li>
+  <li><strong>Store:</strong> DS01&#8211;DS08</li>
+  <li><strong>Category:</strong> Dairy, Beverages, Snacks, Staples, Fresh Produce, Personal Care, Household, Frozen</li>
+  <li><strong>Stockout Reason:</strong> Replenishment gap / Inbound delay / Demand spike</li>
+  <li><strong>Bottleneck Stage:</strong> Picking/Queue / Delivery Distance / Picking/Preparation</li>
+  <li><strong>SLA Status:</strong> Breached / Within 10 min</li>
+  <li><strong>Order Hour:</strong> Slider 8&#8211;23</li>
+</ul>
+
+<!-- ==================== SECTION 12 ==================== -->
+<h2 id="s12">12. Python Code Reference</h2>
+
+<h3>Data Loading</h3>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy import stats
+
+FILE = r"Dark_Store_10_Minute_Company_Dataset_Cleaned.xlsx"
+sd   = pd.read_excel(FILE, sheet_name='Stockout_Daily')
+dord = pd.read_excel(FILE, sheet_name='Delivery_Orders')
+sm   = pd.read_excel(FILE, sheet_name='Stockout_Monthly')
+dm   = pd.read_excel(FILE, sheet_name='Delivery_Monthly')
+
+# Inspection
+print(sd.shape, sd.dtypes, sd.isnull().sum())
+print(sd.describe())</code></pre>
+
+<h3>Correlation Analysis</h3>
+<pre><code># Queue wait vs total delivery time
+r1, p1 = stats.pearsonr(dord['queue_wait_min'], dord['total_delivery_min'])
+print(f"Queue-Delivery r={r1:.3f}, p={p1:.3e}")
+
+# Picker load vs queue wait (key finding)
+r2, _ = stats.pearsonr(dord['picker_load'], dord['queue_wait_min'])
+print(f"PickerLoad-Queue r={r2:.3f}")
+
+# Distance vs travel time
+r3, _ = stats.pearsonr(dord['distance_km'], dord['delivery_travel_min'])
+print(f"Distance-Travel r={r3:.3f}")</code></pre>
+
+<h3>Key Aggregations</h3>
+<pre><code># Category stockout summary
+cat_so = sd.groupby('category').agg(
+    total_demand=('demand_units','sum'),
+    total_stockouts=('stockout_units','sum'),
+    avg_fill_rate=('fill_rate_pct','mean')
+).sort_values('total_stockouts', ascending=False)
+
+# Monthly stockout trend
+monthly = sd.groupby('month').agg(
+    demand=('demand_units','sum'),
+    stockouts=('stockout_units','sum'),
+    avg_fr=('fill_rate_pct','mean')
+)
+monthly['stockout_rate'] = monthly['stockouts'] / monthly['demand'] * 100
+
+# Stockout flag impact on delivery
+dord.groupby('stockout_flag')['total_delivery_min'].mean()</code></pre>
+
+<h3>Store x Category Heatmap</h3>
+<pre><code>pivot = sd.pivot_table(
+    values='fill_rate_pct', index='store_name', columns='category', aggfunc='mean'
+)
+fig, ax = plt.subplots(figsize=(12, 6))
+sns.heatmap(pivot, annot=True, fmt='.1f', cmap='RdYlGn', vmin=85, vmax=100, ax=ax)
+ax.set_title('Avg Fill Rate (%) -- Store x Category')
+plt.tight_layout()
+plt.savefig('charts/heatmap_store_category.png', dpi=120, bbox_inches='tight')
+plt.show()</code></pre>
+
+<!-- ==================== SECTION 13 ==================== -->
+<h2 id="s13">13. SQL Query Collection</h2>
+
+<h4>Setup &#8212; Load into SQLite</h4>
+<pre><code>import sqlite3
+conn = sqlite3.connect(':memory:')
+sd.to_sql('stockout_daily',   conn, index=False, if_exists='replace')
+dord.to_sql('delivery_orders', conn, index=False, if_exists='replace')
+sm.to_sql('stockout_monthly',  conn, index=False, if_exists='replace')
+dm.to_sql('delivery_monthly',  conn, index=False, if_exists='replace')</code></pre>
+
+<h4>All Key SQL Queries</h4>
+<pre><code>-- Q1: Overall KPIs
+SELECT SUM(demand_units) total_demand, SUM(stockout_units) total_stockouts,
+       ROUND(AVG(fill_rate_pct),2) avg_fill_rate
+FROM stockout_daily;
+
+-- Q2: Category ranking by stockouts
+SELECT category, SUM(stockout_units) AS total_stockouts,
+       ROUND(AVG(fill_rate_pct),2) AS avg_fill_rate,
+       ROUND(SUM(stockout_units)*100.0/SUM(demand_units),2) AS stockout_rate_pct
+FROM stockout_daily GROUP BY category ORDER BY total_stockouts DESC;
+
+-- Q3: Delivery breach rate
+SELECT COUNT(*) total_orders,
+       SUM(CASE WHEN sla_status='Breached 10 min' THEN 1 ELSE 0 END) breached,
+       ROUND(SUM(CASE WHEN sla_status='Breached 10 min' THEN 1.0 ELSE 0 END)/COUNT(*)*100,2) breach_rate
+FROM delivery_orders;
+
+-- Q4: Bottleneck analysis
+SELECT bottleneck_stage, COUNT(*) orders,
+       ROUND(AVG(total_delivery_min),2) avg_delivery,
+       ROUND(AVG(queue_wait_min),2) avg_queue
+FROM delivery_orders GROUP BY bottleneck_stage ORDER BY orders DESC;
+
+-- Q5: MoM change with LAG (CTE)
+WITH monthly AS (
+  SELECT month, ROUND(SUM(stockout_units)*100.0/SUM(demand_units),2) AS stockout_rate
+  FROM stockout_daily GROUP BY month
+),
+mom AS (SELECT *, LAG(stockout_rate) OVER (ORDER BY month) AS prev FROM monthly)
+SELECT month, stockout_rate, ROUND(stockout_rate-prev, 2) AS change_pp FROM mom;
+
+-- Q6: Store performance tier (CASE WHEN)
+WITH sp AS (SELECT store_name, zone, ROUND(AVG(fill_rate_pct),2) fr FROM stockout_daily GROUP BY store_name, zone)
+SELECT *, CASE WHEN fr>=93 THEN 'High' WHEN fr>=92 THEN 'Average' ELSE 'Below Average' END AS tier
+FROM sp ORDER BY fr DESC;
+
+-- Q7: Stockout flag impact on delivery
+SELECT stockout_flag, ROUND(AVG(total_delivery_min),2) avg_del, ROUND(AVG(queue_wait_min),2) avg_q
+FROM delivery_orders GROUP BY stockout_flag;
+
+-- Q8: Distance band analysis
+SELECT CASE WHEN distance_km&lt;1.5 THEN '0-1.5km' WHEN distance_km&lt;3 THEN '1.5-3km'
+            WHEN distance_km&lt;4.5 THEN '3-4.5km' ELSE '4.5+km' END AS band,
+       COUNT(*) orders, ROUND(AVG(total_delivery_min),2) avg_total
+FROM delivery_orders GROUP BY band ORDER BY avg_total DESC;
+
+-- Q9: Monthly combined scorecard (JOIN)
+SELECT s.month, s.stockout_rate_pct, s.avg_fill_rate_pct, d.orders, d.avg_delivery_min, d.breach_rate_pct
+FROM stockout_monthly s JOIN delivery_monthly d ON s.month=d.month;
+
+-- Q10: Top-3 worst stores per month (RANK + Window)
+WITH store_month AS (
+  SELECT month, store_name, SUM(stockout_units) stockouts,
+         RANK() OVER (PARTITION BY month ORDER BY SUM(stockout_units) DESC) rnk
+  FROM stockout_daily GROUP BY month, store_name
+)
+SELECT month, store_name, stockouts, rnk FROM store_month WHERE rnk&lt;=3 ORDER BY month, rnk;
+
+-- Q11: Peak period comparison
+SELECT CASE WHEN order_hour BETWEEN 12 AND 14 THEN 'Lunch Peak'
+            WHEN order_hour BETWEEN 18 AND 21 THEN 'Evening Peak'
+            ELSE 'Off-Peak' END AS period,
+       COUNT(*) orders, ROUND(AVG(total_delivery_min),2) avg_delivery,
+       ROUND(SUM(CASE WHEN sla_status='Breached 10 min' THEN 1.0 ELSE 0 END)/COUNT(*)*100,2) breach_rate
+FROM delivery_orders GROUP BY period ORDER BY breach_rate DESC;
+
+-- Q12: Delivery component averages (KPI breakdown)
+SELECT ROUND(AVG(payment_delay_min),2) avg_payment,
+       ROUND(AVG(picking_prep_min),2)  avg_picking,
+       ROUND(AVG(queue_wait_min),2)    avg_queue,
+       ROUND(AVG(handoff_min),2)       avg_handoff,
+       ROUND(AVG(delivery_travel_min),2) avg_travel,
+       ROUND(AVG(total_delivery_min),2)  avg_total
+FROM delivery_orders;</code></pre>
+
+<!-- ==================== SECTION 14 ==================== -->
+<h2 id="s14">14. Executive Summary &amp; Final Conclusion</h2>
+
+<h3>Executive Summary</h3>
+<p style="font-size:13px;line-height:1.9;margin-bottom:16px">
+This analysis covers 4 months (Aug&#8211;Nov 2026) of dark store operations across 8 Hyderabad stores, 8 product categories, 7,808 daily stockout records, and 4,800 delivery orders.
+</p>
+<p style="font-size:13px;line-height:1.9;margin-bottom:16px">
+<strong>(1) Inventory stockouts</strong> affect 7.21% of all demand &#8212; with Fresh Produce (7.63%), Dairy (7.51%), and Personal Care (7.52%) being the worst categories. 83.81% of stockout events stem from replenishment gaps, not supplier failures. Month-over-month performance improved by 1.27 percentage points from Sep to Nov, indicating that inventory planning is getting better.
+</p>
+<p style="font-size:13px;line-height:1.9">
+<strong>(2) Delivery SLA failure</strong> is systemic &#8212; 99.29% of orders breached the 10-minute promise, with an average of 19.13 minutes. The primary cause is picker queue congestion, bottlenecking 49.1% of all orders. Picker load and queue wait time have a near-perfect correlation (r=0.917), confirming that understaffing during peak hours is the mechanical root cause. Delivery speed has not improved despite inventory improvements.
+</p>
+
+<h3>Top 10 Insights</h3>
+<div class="tbl-wrap"><table>
+<tr><th>#</th><th>Insight</th><th>Key Number</th></tr>
+<tr><td>1</td><td>99.29% of all orders breach the 10-minute SLA &#8212; systemic, not incidental</td><td>4,766 of 4,800 breached</td></tr>
+<tr><td>2</td><td>Picker queue is the #1 delivery bottleneck, driven by picker congestion</td><td>49.1% of orders; r=0.917</td></tr>
+<tr><td>3</td><td>83.81% of stockouts caused by replenishment gaps &#8212; an internal planning failure</td><td>2,718 out of 3,243 events</td></tr>
+<tr><td>4</td><td>Fresh Produce has the worst fill rate and highest stockout volume</td><td>91.69% fill rate, 3,070 units</td></tr>
+<tr><td>5</td><td>Demand is growing +10.1% but delivery times are not improving</td><td>77,357 &#8594; 85,151 demand units</td></tr>
+<tr><td>6</td><td>Stockout orders take 16% longer to deliver &#8212; cascading operational impact</td><td>21.74 vs 18.73 min avg</td></tr>
+<tr><td>7</td><td>Central zone has a 100% delivery breach rate &#8212; no order is on time</td><td>615 orders, 615 breached</td></tr>
+<tr><td>8</td><td>Inventory health is improving &#8212; Sep was worst, Nov was best</td><td>Stockout rate: 7.85% &#8594; 6.58%</td></tr>
+<tr><td>9</td><td>Even the shortest-distance deliveries (&lt;1.5 km) average 17.65 min</td><td>Queue + pick dominates even nearby orders</td></tr>
+<tr><td>10</td><td>No store achieves the 93%+ "High Performer" fill rate threshold</td><td>Best store Secunderabad: 92.80%</td></tr>
+</table></div>
+
+<h3>Top 5 Recommendations</h3>
+<div class="tbl-wrap"><table>
+<tr><th>#</th><th>Recommendation</th><th>Expected Impact</th></tr>
+<tr><td>1</td><td><strong>Add 2&#8211;3 pickers per store during peak hours (12&#8211;17h, 18&#8211;21h)</strong></td><td>Cut queue wait from 6.03 &#8594; ~3 min; reduce avg delivery by ~16%</td></tr>
+<tr><td>2</td><td><strong>Implement demand-driven reorder points (Fresh Produce + Dairy first)</strong></td><td>Reduce stockout rate from 7.21% to &lt;5%; recover 11,000+ demand units</td></tr>
+<tr><td>3</td><td><strong>Operational audit at Hyderabad West (DS04) &amp; North (DS02)</strong></td><td>Bring bottom-2 stores to network average; recover 700+ units/month</td></tr>
+<tr><td>4</td><td><strong>Priority fast-lane for near-distance (&lt;1.5 km) orders</strong></td><td>Potential 10x SLA compliance increase in short-distance segment</td></tr>
+<tr><td>5</td><td><strong>Deploy real-time manager dashboard with picker_load &amp; queue alerts</strong></td><td>Proactive intervention before SLA breaches; measurable within 30 days</td></tr>
+</table></div>
+
+<h3>KPI Summary</h3>
+<div class="tbl-wrap"><table>
+<tr><th>KPI</th><th>Value</th><th>Target</th><th>Status</th></tr>
+<tr><td>Overall Fill Rate</td><td>92.21%</td><td>&#8805;95%</td><td><span class="tag red">Below Target</span></td></tr>
+<tr><td>Stockout Rate</td><td>7.21%</td><td>&#8804;5%</td><td><span class="tag red">Above Target</span></td></tr>
+<tr><td>10-Min SLA Breach Rate</td><td>99.29%</td><td>&#8804;20%</td><td><span class="tag red">Critical</span></td></tr>
+<tr><td>Avg Total Delivery Time</td><td>19.13 min</td><td>&#8804;10 min</td><td><span class="tag red">Critical</span></td></tr>
+<tr><td>Avg Queue Wait Time</td><td>6.03 min</td><td>&#8804;2 min</td><td><span class="tag red">Critical</span></td></tr>
+<tr><td>Replenishment Gap Share</td><td>83.81%</td><td>&#8804;40%</td><td><span class="tag red">High Risk</span></td></tr>
+<tr><td>MoM Fill Rate Improvement</td><td>+1.27pp (Sep&#8594;Nov)</td><td>Positive</td><td><span class="tag green">On Track</span></td></tr>
+<tr><td>Demand Growth Rate</td><td>+10.1%</td><td>Positive</td><td><span class="tag green">On Track</span></td></tr>
+<tr><td>Best Store Fill Rate</td><td>92.80% (Secunderabad)</td><td>&#8805;95%</td><td><span class="tag amber">Improving</span></td></tr>
+<tr><td>Picker-Queue Correlation</td><td>r = 0.917</td><td>r &lt; 0.5</td><td><span class="tag red">Actionable</span></td></tr>
+</table></div>
+
+<h3>Final Conclusion</h3>
+<p style="font-size:13px;line-height:1.9;margin-bottom:12px">
+The dark store network is running two fundamentally separate problems simultaneously: an <strong>inventory availability problem</strong> and a <strong>last-mile delivery speed problem</strong>.
+</p>
+<p style="font-size:13px;line-height:1.9;margin-bottom:12px">
+The inventory problem is being gradually self-corrected &#8212; fill rates are rising and stockout rates are falling month-over-month. The root cause (83.81% replenishment gap) is fully within operational control and can be addressed through data-driven reorder automation without major capital investment.
+</p>
+<p style="font-size:13px;line-height:1.9">
+The delivery problem shows no improvement trajectory. At 19.13 minutes average with 99.29% SLA breach, the 10-minute promise is not being met for any meaningful fraction of orders. The fix is unambiguously clear from the data: <strong>picker queue congestion</strong> is the bottleneck (r=0.917 with picker load), and it is solvable through workforce scheduling. With demand growing at +10.1% per 4 months, the urgency to act is high. The highest-impact, lowest-investment action is <strong>increasing picker staffing during peak hours</strong>. The highest long-term value action is <strong>deploying a real-time operational dashboard</strong> that makes these KPIs visible to store managers daily.
+</p>
+
+<footer>Made with IBM Bob</footer>
+</div>
+</body>
+</html>
